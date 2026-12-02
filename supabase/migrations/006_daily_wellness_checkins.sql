@@ -37,4 +37,9 @@ for all to authenticated
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 
+-- Explicitly expose this table only to signed-in members through the Data API.
+-- RLS above still limits each member to their own rows.
+grant select, insert, update, delete
+on table public.daily_wellness_checkins to authenticated;
+
 -- No anonymous access is granted.
