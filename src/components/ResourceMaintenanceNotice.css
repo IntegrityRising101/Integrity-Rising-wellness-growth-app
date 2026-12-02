@@ -1,0 +1,48 @@
+
+/* Resource freshness notice: transparent status, no unverified "last checked" claim. */
+.resource-maintenance-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  max-width: 1050px;
+  margin: 22px auto 28px;
+  padding: 20px 22px;
+  border: 1px solid #d8e4df;
+  border-left: 5px solid #c9a64b;
+  border-radius: 15px;
+  background: #f5faf8;
+  color: #334849;
+}
+.resource-maintenance-mark {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e2efeb;
+  color: #075e60;
+  font-weight: 900;
+}
+.resource-maintenance-kicker {
+  margin: 0 0 6px;
+  color: #96721f;
+  font-size: .74rem;
+  font-weight: 850;
+  letter-spacing: .1em;
+}
+.resource-maintenance-notice h3 {
+  margin: 0 0 8px;
+  color: #075e60;
+  font-size: 1.12rem;
+}
+.resource-maintenance-notice p {
+  margin: 7px 0 0;
+  line-height: 1.55;
+}
+.resource-maintenance-status { font-size: .92rem; }
+.resource-maintenance-cadence { color: #536665; font-size: .88rem; }
+@media (max-width: 560px) {
+  .resource-maintenance-notice { gap: 10px; padding: 16px; }
+  .resource-maintenance-mark { flex-basis: 30px; width: 30px; height: 30px; }
+}
