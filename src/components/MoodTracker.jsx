@@ -3,11 +3,11 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import './MoodTracker.css';
 
 const moods = [
-  { label: 'Great', emoji: '😊', color: 'great' },
-  { label: 'Good', emoji: '🙂', color: 'good' },
-  { label: 'Okay', emoji: '😐', color: 'okay' },
-  { label: 'Low', emoji: '😔', color: 'low' },
-  { label: 'Overwhelmed', emoji: '😣', color: 'overwhelmed' },
+  { label: 'Great', value: 'great', emoji: '😊' },
+  { label: 'Good', value: 'good', emoji: '🙂' },
+  { label: 'Okay', value: 'okay', emoji: '😐' },
+  { label: 'Low', value: 'low', emoji: '😔' },
+  { label: 'Overwhelmed', value: 'overwhelmed', emoji: '😣' },
 ];
 
 function MoodTracker() {
@@ -24,10 +24,10 @@ function MoodTracker() {
 
     async function loadEntries(id) {
       const { data, error } = await supabase
-        .from('mood_entries')
-        .select('id, mood, note, created_at')
+        .from('mood_checkins')
+        .select('id, mood, note, checked_in_at, created_at')
         .eq('user_id', id)
-        .order('created_at', { ascending: false })
+        .order('checked_in_at', { ascending: false })
         .limit(30);
 
       if (!active) return;
@@ -87,13 +87,13 @@ function MoodTracker() {
     setSavedMessage('');
 
     const { data, error } = await supabase
-      .from('mood_entries')
+      .from('mood_checkins')
       .insert({
         user_id: userId,
         mood: selectedMood,
-        note: note.trim() || null,
+        note: note.trim(),
       })
-      .select('id, mood, note, created_at')
+      .select('id, mood, note, checked_in_at, created_at')
       .single();
 
     setIsSaving(false);
@@ -130,12 +130,12 @@ function MoodTracker() {
           <div className="mood-choice-grid">
             {moods.map((mood) => (
               <button
-                className={`mood-choice ${selectedMood === mood.label ? 'is-selected' : ''}`}
+                className={`mood-choice ${selectedMood === mood.value ? 'is-selected' : ''}`}
                 type="button"
-                key={mood.label}
-                aria-pressed={selectedMood === mood.label}
+                key={mood.value}
+                aria-pressed={selectedMood === mood.value}
                 onClick={() => {
-                  setSelectedMood(mood.label);
+                  setSelectedMood(mood.value);
                   setSavedMessage('');
                 }}
               >
@@ -173,13 +173,17 @@ function MoodTracker() {
           <p>Your saved check-ins will appear here. Your first entry is a good place to start.</p>
         ) : (
           <ul>
-            {entries.map((entry) => (
-              <li key={entry.id}>
-                <strong>{moods.find((mood) => mood.label === entry.mood)?.emoji} {entry.mood}</strong>
-                <time dateTime={entry.created_at}>{formatDate(entry.created_at)}</time>
-                {entry.note && <p>{entry.note}</p>}
-              </li>
-            ))}
+            {entries.map((entry) => {
+              const mood = moods.find((item) => item.value === entry.mood);
+              const timestamp = entry.checked_in_at || entry.created_at;
+              return (
+                <li key={entry.id}>
+                  <strong>{mood?.emoji} {mood?.label || entry.mood}</strong>
+                  <time dateTime={timestamp}>{formatDate(timestamp)}</time>
+                  {entry.note && <p>{entry.note}</p>}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
