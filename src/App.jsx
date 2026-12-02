@@ -25,6 +25,7 @@ import MemberDirectory from './components/MemberDirectory';
 import MemberPersonalization from './components/MemberPersonalization';
 import ModerationDashboard from './components/ModerationDashboard';
 import AppDirectory from './components/AppDirectory';
+import ResourceMaintenanceNotice from './components/ResourceMaintenanceNotice';
 import MotivationForTheWeek from './components/MotivationForTheWeek';
 import GratitudeJournal from './components/GratitudeJournal';
 import PrivateJournal from './components/PrivateJournal';
@@ -174,6 +175,7 @@ function App() {
           <QuickExitButton />
           <SectionHeading kicker="YOU DESERVE SUPPORT" title="Safety &amp; Support" description="Find crisis contacts, mental health resources, domestic violence support, recovery services, and practical safety tools. If a device may be monitored, consider using a safer device before viewing sensitive information." />
           <SectionArtwork variant="safety" />
+          <ResourceMaintenanceNotice />
           <MentalHealthServices />
           <StateResourceDirectory />
           <LocalSupportFinder />
