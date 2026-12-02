@@ -37,7 +37,7 @@ import MyDay from './components/MyDay';
 import WellnessQuiz from './components/WellnessQuiz';
 
 const navigation = [
-  { label: 'Home', target: 'dashboard', icon: '⌂' },
+  { label: 'Home', target: 'home', icon: '⌂' },
   { label: 'Community', target: 'community', icon: '♡' },
   { label: 'Wellness', target: 'wellness', icon: '✦' },
   { label: 'Academy', target: 'academy', icon: '▤' },
@@ -56,10 +56,22 @@ function SectionHeading({ kicker, title, description }) {
   );
 }
 
+const homeCards = [
+  { title: 'My Personal Dashboard', description: 'Your daily check-in, goals, encouragement, and progress.', target: 'dashboard', icon: '⌂', tone: 'gold' },
+  { title: 'AI Hub', description: 'Explore ChatGPT, Gemini, Grok, Meta AI, DeepSeek, Manus, and more.', target: 'ai-hub', icon: '✧', tone: 'teal', featured: true },
+  { title: 'Wellness & Support', description: 'Mood tracking, guided practices, stress support, and women’s wellness.', target: 'wellness', icon: '♡', tone: 'rose' },
+  { title: 'Community', description: 'Join supportive chat rooms, discussions, and member connections.', target: 'community', icon: '◎', tone: 'teal' },
+  { title: 'Integrity Rising Academy', description: 'Learn, grow, heal, and rise through courses and learning tools.', target: 'academy', icon: '▤', tone: 'gold' },
+  { title: 'Safety & Resources', description: 'Find crisis contacts, local services, safety planning, and support.', target: 'safety', icon: '＋', tone: 'rose' },
+];
+
 function App() {
   return (
     <div className="app-container">
       <header className="app-header" id="top">
+        <div className="header-account-action">
+          <a href="#account">Sign In / My Account <span aria-hidden="true">→</span></a>
+        </div>
         <img className="brand-hero-image" src={heroImage} alt="Integrity Rising brand artwork" />
         <p className="brand-eyebrow">THE INTEGRITY MOVEMENT</p>
         <h1>Integrity Rising</h1>
@@ -77,7 +89,7 @@ function App() {
         ))}
       </nav>
 
-      <main className="app-main">
+      <main className="app-main" id="home">
         <section className="community-section welcome-section">
           <p className="section-kicker">WELCOME TO YOUR SPACE</p>
           <h2>Your next step starts here.</h2>
@@ -88,10 +100,30 @@ function App() {
           </div>
         </section>
 
+        <section className="home-feature-section" aria-labelledby="home-feature-title">
+          <div className="home-feature-heading">
+            <p className="section-kicker">EXPLORE YOUR SPACE</p>
+            <h2 id="home-feature-title">Where would you like to go?</h2>
+            <p>Choose a space to get started. Your tools and resources are organized into clear sections.</p>
+          </div>
+          <div className="home-feature-grid">
+            {homeCards.map((card) => (
+              <a
+                className={`home-feature-card home-feature-card-${card.tone}${card.featured ? ' home-feature-card-featured' : ''}`}
+                href={`#${card.target}`}
+                key={card.target}
+              >
+                <span className="home-feature-icon" aria-hidden="true">{card.icon}</span>
+                <span className="home-feature-card-title">{card.title}</span>
+                <span className="home-feature-card-description">{card.description}</span>
+                <span className="home-feature-card-link">Explore <span aria-hidden="true">→</span></span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         <section id="dashboard" className="app-area dashboard-area">
-          <AppDirectory />
           <SectionHeading kicker="YOUR PERSONAL HOME" title="Welcome to Your Personal Dashboard" description="Your daily check-in, encouragement, goals, and next steps—all in one place." />
-        
           <div className="dashboard-quick-actions" aria-label="Dashboard shortcuts">
             <a href="#community"><span aria-hidden="true">♡</span><strong>Community</strong><small>Find a room, connect, and feel supported.</small></a>
             <a href="#wellness"><span aria-hidden="true">✦</span><strong>Wellness Center</strong><small>Explore tools and practices for well-being.</small></a>
@@ -100,6 +132,7 @@ function App() {
           </div>
           <MotivationForTheWeek />
           <MyDay />
+          <AppDirectory />
         </section>
 
         <section id="community" className="app-area">
@@ -115,6 +148,10 @@ function App() {
         <section id="wellness" className="app-area">
           <SectionHeading kicker="CARE FOR YOUR WHOLE SELF" title="Wellness Center" description="Explore supportive tools for emotional wellness, reflection, stress relief, and everyday growth." />
           <SectionArtwork variant="wellness" />
+          <div id="ai-hub" className="wellness-ai-hub-entry">
+            <AIHub />
+          </div>
+          <AIPrivacyNotice />
           <PersonalWellnessDashboard />
           <MoodTracker />
           <GuidedWellnessPractices />
@@ -124,8 +161,6 @@ function App() {
           <WomensWellness />
           <WellnessAI />
           <WellnessChat />
-          <AIHub />
-          <AIPrivacyNotice />
         </section>
 
         <section id="academy" className="app-area">
@@ -156,7 +191,7 @@ function App() {
         </section>
 
         <section id="account" className="app-area account-area">
-          <SectionHeading kicker="MAKE THIS SPACE YOURS" title="My Account" description="Manage your member profile and personal app preferences." />
+          <SectionHeading kicker="MAKE THIS SPACE YOURS" title="My Account" description="Sign in, manage your member profile, or create an account." />
           <MemberAccount />
           <MemberPersonalization />
         </section>

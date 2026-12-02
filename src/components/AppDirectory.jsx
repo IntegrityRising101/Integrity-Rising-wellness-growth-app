@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import './AppDirectory.css';
 
 const destinations = [
-  { title: 'My Account & Dashboard', category: 'Personal', target: 'dashboard', description: 'Sign in, view your personal dashboard, and access your check-ins.', keywords: 'account profile member progress' },
+  { title: 'My Account & Dashboard', category: 'Personal', target: 'account', description: 'Sign in, manage your member profile, and access your personal space.', keywords: 'account profile member progress' },
   { title: 'Letter to My Future Self', category: 'Personal', target: 'my-day-letter', description: 'Write and save a dated letter to your future self in My Day.', keywords: 'future self letter write letters hopes goals memories encouragement my day' },
   { title: 'Mood Tracker', category: 'Wellness', target: 'wellness', description: 'Record a mood check-in and notice patterns over time.', keywords: 'feelings emotions mood mental health' },
   { title: 'Wellness Support', category: 'Wellness', target: 'wellness', description: 'Explore guided coping tools and supportive wellness conversations.', keywords: 'stress anxiety grounding journaling' },
-  { title: 'AI Tools & Providers', category: 'Wellness', target: 'wellness', description: 'Find the AI resource hub and review privacy information before using external tools.', keywords: 'chatgpt meta muse grok gemini manus deepseek' },
+  { title: 'AI Tools & Providers', category: 'Wellness', target: 'ai-hub', description: 'Open the AI Hub and review privacy information before using external tools.', keywords: 'chatgpt meta muse grok gemini manus deepseek' },
   { title: 'Women’s Wellness', category: 'Wellness', target: 'wellness', description: 'Open women’s wellness check-in resources.', keywords: 'women health wellbeing' },
   { title: 'Community Chat Rooms', category: 'Community', target: 'community', description: 'Choose a topic-based room for healing, recovery, wellness, growth, and accountability.', keywords: 'chat rooms trauma healing addiction recovery toxic relationships mental wellness' },
   { title: 'Community Discussions', category: 'Community', target: 'community', description: 'Connect, share support, and take part in moderated discussions.', keywords: 'posts comments connection support' },
@@ -36,9 +36,9 @@ function AppDirectory() {
   return (
     <section className="app-directory" aria-labelledby="directory-title">
       <div className="directory-heading">
-        <p className="section-kicker">QUICK ACCESS</p>
-        <h2 id="directory-title">What are you looking for?</h2>
-        <p>Search the app or choose a section below. You can come back here whenever you need a shortcut.</p>
+        <p className="section-kicker">QUICK ACCESS DIRECTORY</p>
+        <h2 id="directory-title">Find a specific tool or resource</h2>
+        <p>Search the full app directory or filter by category. Your main spaces are featured above.</p>
       </div>
 
       <label className="directory-search-label" htmlFor="app-directory-search">Search Integrity Rising</label>
