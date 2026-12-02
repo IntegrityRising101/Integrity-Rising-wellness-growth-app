@@ -25,6 +25,7 @@ import MemberDirectory from './components/MemberDirectory';
 import MemberPersonalization from './components/MemberPersonalization';
 import ModerationDashboard from './components/ModerationDashboard';
 import AppDirectory from './components/AppDirectory';
+import ResourceMaintenanceNotice from './components/ResourceMaintenanceNotice';
 import MotivationForTheWeek from './components/MotivationForTheWeek';
 import GratitudeJournal from './components/GratitudeJournal';
 import PrivateJournal from './components/PrivateJournal';
@@ -40,10 +41,11 @@ const navigation = [
   { label: 'Home', target: 'home', icon: '⌂' },
   { label: 'Community', target: 'community', icon: '♡' },
   { label: 'Wellness', target: 'wellness', icon: '✦' },
-  { label: 'Academy', target: 'academy', icon: '▤' },
-  { label: 'Safety', target: 'safety', icon: '＋' },
+  { label: 'Personalization', target: 'personalization', icon: '⚙' },
   { label: 'My Growth', target: 'growth', icon: '↗' },
   { label: 'Account', target: 'account', icon: '◎' },
+  { label: 'Academy', target: 'academy', icon: '▤' },
+  { label: 'Safety', target: 'safety', icon: '＋' },
 ];
 
 function SectionHeading({ kicker, title, description }) {
@@ -135,6 +137,20 @@ function App() {
           <AppDirectory />
         </section>
 
+        <section id="growth" className="app-area">
+          <SectionHeading kicker="YOUR JOURNEY, YOUR PACE" title="My Growth" description="Set meaningful goals, track your progress, celebrate milestones, and save the resources that support your next chapter." />
+          <GrowthProgressCenter />
+          <GoalCenter />
+          <GratitudeJournal />
+          <AchievementCenter />
+          <ThirtyDayChallenge />
+        </section>
+
+        <section id="account" className="app-area account-area">
+          <SectionHeading kicker="MAKE THIS SPACE YOURS" title="My Account" description="Sign in, manage your member profile, or create an account." />
+          <MemberAccount />
+        </section>
+
         <section id="community" className="app-area">
           <SectionHeading kicker="CONNECT & BELONG" title="Community" description="Find your people, join a topic-based room, share encouragement, and grow together with respect." />
           <SectionArtwork variant="community" />
@@ -148,6 +164,9 @@ function App() {
         <section id="wellness" className="app-area">
           <SectionHeading kicker="CARE FOR YOUR WHOLE SELF" title="Wellness Center" description="Explore supportive tools for emotional wellness, reflection, stress relief, and everyday growth." />
           <SectionArtwork variant="wellness" />
+          <div id="personalization" className="wellness-personalization-entry">
+            <MemberPersonalization />
+          </div>
           <div id="ai-hub" className="wellness-ai-hub-entry">
             <AIHub />
           </div>
@@ -174,6 +193,7 @@ function App() {
           <QuickExitButton />
           <SectionHeading kicker="YOU DESERVE SUPPORT" title="Safety &amp; Support" description="Find crisis contacts, mental health resources, domestic violence support, recovery services, and practical safety tools. If a device may be monitored, consider using a safer device before viewing sensitive information." />
           <SectionArtwork variant="safety" />
+          <ResourceMaintenanceNotice />
           <MentalHealthServices />
           <StateResourceDirectory />
           <LocalSupportFinder />
@@ -181,20 +201,7 @@ function App() {
           <IncidentVault />
         </section>
 
-        <section id="growth" className="app-area">
-          <SectionHeading kicker="YOUR JOURNEY, YOUR PACE" title="My Growth" description="Set meaningful goals, track your progress, celebrate milestones, and save the resources that support your next chapter." />
-          <GrowthProgressCenter />
-          <GoalCenter />
-          <GratitudeJournal />
-          <AchievementCenter />
-          <ThirtyDayChallenge />
-        </section>
 
-        <section id="account" className="app-area account-area">
-          <SectionHeading kicker="MAKE THIS SPACE YOURS" title="My Account" description="Sign in, manage your member profile, or create an account." />
-          <MemberAccount />
-          <MemberPersonalization />
-        </section>
       </main>
 
       <footer className="app-footer">
