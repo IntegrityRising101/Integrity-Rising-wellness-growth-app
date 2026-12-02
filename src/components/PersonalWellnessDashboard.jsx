@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import './PersonalWellnessDashboard.css';
+import { supabase } from '../lib/supabase';
 
 const STORAGE_KEY = 'integrity-rising-wellness-checkins';
 
@@ -36,6 +37,8 @@ function readHistory() {
 
 function PersonalWellnessDashboard() {
   const [history, setHistory] = useState(readHistory);
+  const [memberId, setMemberId] = useState(null);
+  const [cloudStatus, setCloudStatus] = useState('checking');
   const [mood, setMood] = useState('');
   const [stress, setStress] = useState('3');
   const [energy, setEnergy] = useState('3');
@@ -44,6 +47,7 @@ function PersonalWellnessDashboard() {
   const [checked, setChecked] = useState({});
   const [saved, setSaved] = useState(false);
   const [storageError, setStorageError] = useState(false);
+  const [cloudError, setCloudError] = useState('');
   const [eveningReflection, setEveningReflection] = useState(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem('integrity-rising-evening-reflection') || '{}');
@@ -51,6 +55,101 @@ function PersonalWellnessDashboard() {
     } catch { return ''; }
   });
   const [reflectionSaved, setReflectionSaved] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) {
+      setCloudStatus('local-only');
+      return undefined;
+    }
+    let active = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setCloudStatus('error');
+        setCloudError('We could not verify your member session. Your device copy is unchanged.');
+        return;
+      }
+      setMemberId(data.session?.user?.id || null);
+      setCloudStatus(data.session?.user?.id ? 'syncing' : 'signed-out');
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setMemberId(session?.user?.id || null);
+      setCloudStatus(session?.user?.id ? 'syncing' : 'signed-out');
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!memberId || !supabase) return;
+    let active = true;
+    async function syncMemberCheckIns() {
+      setCloudStatus('syncing');
+      setCloudError('');
+      const { data: remoteRows, error: readError } = await supabase
+        .from('daily_wellness_checkins')
+        .select('checkin_date,mood,stress_level,energy_level,intention,note')
+        .eq('user_id', memberId)
+        .order('checkin_date', { ascending: false })
+        .limit(90);
+      if (!active) return;
+      if (readError) {
+        setCloudStatus('error');
+        setCloudError('Your account check-ins could not be loaded. The copy on this device has been kept.');
+        return;
+      }
+      const remoteDates = new Set((remoteRows || []).map(row => row.checkin_date));
+      const localOnly = readHistory().filter(item => !remoteDates.has(item.date));
+      if (localOnly.length) {
+        const rowsToMigrate = localOnly.map(item => ({
+          user_id: memberId,
+          checkin_date: item.date,
+          mood: item.mood,
+          stress_level: Number(item.stress ?? 3),
+          energy_level: Number(item.energy ?? 3),
+          intention: item.intention || '',
+          note: item.note || ''
+        }));
+        const { error: migrateError } = await supabase
+          .from('daily_wellness_checkins')
+          .upsert(rowsToMigrate, { onConflict: 'user_id,checkin_date', ignoreDuplicates: true });
+        if (!active) return;
+        if (migrateError) {
+          setCloudStatus('error');
+          setCloudError('Your earlier device check-ins are still safe on this device, but could not yet be copied to your member account.');
+          return;
+        }
+      }
+      const { data: finalRows, error: finalReadError } = await supabase
+        .from('daily_wellness_checkins')
+        .select('checkin_date,mood,stress_level,energy_level,intention,note')
+        .eq('user_id', memberId)
+        .order('checkin_date', { ascending: false })
+        .limit(90);
+      if (!active) return;
+      if (finalReadError) {
+        setCloudStatus('error');
+        setCloudError('Your account check-ins could not be refreshed. Your device copy has been kept.');
+        return;
+      }
+      const accountHistory = (finalRows || []).map(row => ({
+        date: row.checkin_date,
+        mood: row.mood,
+        stress: row.stress_level,
+        energy: row.energy_level,
+        intention: row.intention,
+        note: row.note
+      }));
+      setHistory(accountHistory);
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(accountHistory)); } catch {}
+      setCloudStatus('connected');
+    }
+    syncMemberCheckIns();
+    return () => { active = false; };
+  }, [memberId]);
   const [reflectionError, setReflectionError] = useState(false);
   function saveEveningReflection(event) {
     event.preventDefault();
@@ -163,7 +262,7 @@ function PersonalWellnessDashboard() {
     setChecked(current => ({ ...current, [item]: !current[item] }));
   }
 
-  function saveCheckIn(event) {
+  async function saveCheckIn(event) {
     event.preventDefault();
     if (!mood) return;
     const entry = {
@@ -179,12 +278,32 @@ function PersonalWellnessDashboard() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
       setHistory(updated);
-      setSaved(true);
       setStorageError(false);
     } catch {
       setStorageError(true);
       setSaved(false);
+      return;
     }
+    if (memberId && supabase) {
+      const { error } = await supabase.from('daily_wellness_checkins').upsert({
+        user_id: memberId,
+        checkin_date: entry.date,
+        mood: entry.mood,
+        stress_level: entry.stress,
+        energy_level: entry.energy,
+        intention: entry.intention,
+        note: entry.note
+      }, { onConflict: 'user_id,checkin_date' });
+      if (error) {
+        setCloudStatus('error');
+        setCloudError('This check-in is saved on this device, but account syncing did not complete. Please try again later.');
+        setSaved(false);
+        return;
+      }
+      setCloudStatus('connected');
+      setCloudError('');
+    }
+    setSaved(true);
   }
 
   function clearHistory() {
@@ -240,8 +359,11 @@ function PersonalWellnessDashboard() {
         <label htmlFor="wellness-note">A note about my day (optional)</label>
         <textarea id="wellness-note" rows="3" maxLength="600" value={note} onChange={event => { setNote(event.target.value); setSaved(false); }} placeholder="Write anything you would like to remember about today..." />
         <div className="wellness-save-row"><span>{intention.length}/300 · {note.length}/600</span><button type="submit" disabled={!mood}>Save today's check-in</button></div>
-        {saved && <div className="wellness-saved-summary" role="status" aria-live="polite"><div className="wellness-saved-summary-heading"><span aria-hidden="true">✓</span><strong>Today's check-in is saved on this device</strong></div><p><strong>Feeling:</strong> {selectedMood?.emoji} {selectedMood?.label}</p><p><strong>Stress:</strong> {stress}/5 · <strong>Energy:</strong> {energy}/5</p></div>}
+        {saved && <div className="wellness-saved-summary" role="status" aria-live="polite"><div className="wellness-saved-summary-heading"><span aria-hidden="true">✓</span><strong>{memberId && cloudStatus === 'connected' ? "Today's check-in is saved to your private member account" : "Today's check-in is saved on this device"}</strong></div><p><strong>Feeling:</strong> {selectedMood?.emoji} {selectedMood?.label}</p><p><strong>Stress:</strong> {stress}/5 · <strong>Energy:</strong> {energy}/5</p></div>}
         {storageError && <p className="wellness-storage-error" role="alert">Your browser could not save this check-in. Check available device storage and try again.</p>}
+        {cloudError && <p className="wellness-storage-error" role="alert">{cloudError}</p>}
+        {memberId && cloudStatus === 'syncing' && <p className="wellness-dashboard-privacy" role="status">Connecting your private check-ins to your member account…</p>}
+        {memberId && cloudStatus === 'connected' && <p className="wellness-dashboard-privacy" role="status">Your check-ins are synced to your private member account.</p>}
       </form>
 
       <div className="wellness-practice-card nervous-system-card">
@@ -320,13 +442,13 @@ function PersonalWellnessDashboard() {
       </form>
 
       <div className="wellness-history-card">
-        <div className="wellness-practice-heading"><div><h3>My recent check-ins</h3><p>Your latest seven saved entries on this device.</p></div><strong>{history.length} saved</strong></div>
+        <div className="wellness-practice-heading"><div><h3>My recent check-ins</h3><p>Your latest seven saved entries.</p></div><strong>{history.length} saved</strong></div>
         {recentHistory.length ? <ul className="wellness-history-list">{recentHistory.map(entry => { const entryMood = moods.find(item => item.value === entry.mood); return <li key={entry.date}><div><strong>{new Date(`${entry.date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</strong><span>{entryMood?.emoji} {entryMood?.label || 'Check-in'}</span></div><small>Stress {entry.stress ?? '—'}/5 · Energy {entry.energy ?? '—'}/5</small>{entry.intention && <p>{entry.intention}</p>}</li>; })}</ul> : <p className="wellness-history-empty">Your saved check-ins will appear here after your first entry.</p>}
         {history.length > 0 && <button type="button" className="wellness-clear-history" onClick={clearHistory}>Clear my saved check-ins</button>}
       </div>
 
       <div className="wellness-affirmation"><span aria-hidden="true">✦</span><p>“I can move forward at my own pace. Small steps still count.”</p><small>Today's reminder from Integrity Rising</small></div>
-      <p className="wellness-dashboard-privacy">Privacy: check-ins are stored only in this browser on this device. They are not sent to Integrity Rising or synced across devices. Anyone with access to this browser profile may be able to view them. Avoid entering identifying or highly sensitive details, especially on a shared device. This tool is for general wellness support, not diagnosis or emergency care.</p>
+      <p className="wellness-dashboard-privacy">Privacy: when you are signed in, daily check-ins are stored under your member account and protected by owner-only database access. A local browser copy is also kept as a fallback. When signed out, entries remain on this device only. Anyone with access to this browser profile may be able to view its local copy. Avoid entering identifying or highly sensitive details, especially on a shared device. This tool is for general wellness support, not diagnosis or emergency care.</p>
     </section>
   );
 }
