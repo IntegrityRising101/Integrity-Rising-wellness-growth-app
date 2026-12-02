@@ -6,6 +6,12 @@
 
 Integrity Rising is a wellness, personal-growth, education, community, and support platform. It is designed to make practical tools and resources easier to find in one welcoming place.
 
+## Open the published app
+
+**[Launch Integrity Rising — Wellness & Growth App](https://integrityrising101.github.io/Integrity-Rising-wellness-growth-app/)**
+
+The app is published as a web app and can be opened in a modern web browser on a computer, tablet, or phone. This link opens the live app; it is not a direct APK or App Store download.
+
 ## Why I created Integrity Rising
 
 I created Integrity Rising because I believe everyone deserves an opportunity to change their life, regardless of where they've been or what they've experienced.
@@ -71,7 +77,7 @@ The app provides educational and peer-support resources. It is not a substitute 
 
 ## Launch status
 
-**In development.** A successful code commit or build does not by itself prove that Supabase policies, member permissions, safety resources, or live services are ready.
+**Published web app with ongoing development and maintenance.** Open the live app using the link near the top of this README. A successful deployment does not by itself prove that every Supabase policy, member permission, safety resource, or live service is ready; continue to follow the project's launch checklist.
 
 ---
 
