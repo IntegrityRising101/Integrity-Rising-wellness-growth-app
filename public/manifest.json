@@ -1,15 +1,18 @@
 {
+  "id": "./",
   "name": "Integrity Rising — Wellness & Growth",
   "short_name": "Integrity Rising",
-  "start_url": "./#home",
+  "description": "Learn, grow, heal, and rise with wellness tools, education, community, and support.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#075e60",
   "icons": [
     {
       "src": "icon.svg",
-      "sizes": "192x192 512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
