@@ -80,7 +80,7 @@ function GuidedWellnessPractices() {
   const mounted = useRef(false);
   const active = practices.find((practice) => practice.slug === activeSlug);
   const isComplete = completed.includes(activeSlug);
-  const today = getLocalDate();
+  const [today] = useState(getLocalDate);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return undefined;
