@@ -36,16 +36,15 @@ const communityGatherings = [
 
 function CommunityEventsCenter() {
   const storageKey = 'integrity-rising-community-challenges-v1';
-  const [completed, setCompleted] = useState([]);
-
-  useEffect(() => {
+  const [completed, setCompleted] = useState(() => {
     try {
       const saved = window.localStorage.getItem(storageKey);
-      if (saved) setCompleted(JSON.parse(saved));
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
-      setCompleted([]);
+      return [];
     }
-  }, []);
+  });
 
   function toggleChallenge(id) {
     setCompleted(current => {
@@ -110,14 +109,11 @@ function CommunityDiscussions() {
   const [replyDrafts, setReplyDrafts] = useState({});
   const [reportChoices, setReportChoices] = useState({});
   const [notice, setNotice] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(supabase));
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return undefined;
-    }
+    if (!supabase) return undefined;
 
     let active = true;
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import './GratitudeJournal.css';
 
 const STORAGE_KEY = 'integrity-rising-gratitude-journal-v1';
@@ -29,14 +29,6 @@ function GratitudeJournal() {
   const [savedMessage, setSavedMessage] = useState('');
   const [storageError, setStorageError] = useState(false);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      setStorageError(false);
-    } catch {
-      setStorageError(true);
-    }
-  }, [entries]);
 
   function saveEntry(event) {
     event.preventDefault();
@@ -47,13 +39,27 @@ function GratitudeJournal() {
       date,
       answers
     };
-    setEntries(current => [entry, ...current.filter(item => item.date !== date)]
-      .sort((a, b) => b.date.localeCompare(a.date)));
+    const nextEntries = [entry, ...entries.filter(item => item.date !== date)]
+      .sort((a, b) => b.date.localeCompare(a.date));
+    setEntries(nextEntries);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextEntries));
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
     setSavedMessage('Your gratitude entry has been saved on this device.');
   }
 
   function deleteEntry(id) {
-    setEntries(current => current.filter(entry => entry.id !== id));
+    const nextEntries = entries.filter(entry => entry.id !== id);
+    setEntries(nextEntries);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextEntries));
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
   }
 
   function loadEntry(entry) {

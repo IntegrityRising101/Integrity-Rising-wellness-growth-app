@@ -10,8 +10,9 @@ const weeklyMotivation = [
   { day: 'Sunday', title: 'Self-Care Sunday', theme: 'Rest, Heal, and Reset', icon: '🕊️', message: 'Rest is not weakness. Give yourself permission to breathe, release what you cannot control, and prepare your heart for another week of growth.' },
 ];
 
+const todayIndex = new Date().getDay();
+
 export default function MotivationForTheWeek() {
-  const todayIndex = new Date().getDay();
   const today = weeklyMotivation[todayIndex === 0 ? 6 : todayIndex - 1];
 
   return (
