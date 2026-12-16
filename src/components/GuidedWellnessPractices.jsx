@@ -77,6 +77,7 @@ function GuidedWellnessPractices() {
     ? 'Loading your practice tracker…'
     : 'Practice completions are kept for this visit only because account storage is not configured.');
   const [saving, setSaving] = useState(false);
+  const mounted = useRef(false);
   const active = practices.find((practice) => practice.slug === activeSlug);
   const isComplete = completed.includes(activeSlug);
   const today = getLocalDate();
@@ -84,7 +85,7 @@ function GuidedWellnessPractices() {
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return undefined;
 
-    const mounted = { current: true };
+    mounted.current = true;
     const loadMemberPractices = async (sessionUser) => {
       if (!sessionUser) {
         if (mounted.current) {
