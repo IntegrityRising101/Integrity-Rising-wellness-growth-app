@@ -13,9 +13,11 @@ export default function QuickExitButton() {
     <button
       onClick={handleQuickExit}
       style={{
-        position: 'relative',
+        position: 'fixed',
+        right: '16px',
+        bottom: '16px',
         display: 'inline-flex',
-        margin: '0 0 18px 0',
+        margin: '0',
         backgroundColor: '#d9534f',
         color: '#ffffff',
         border: 'none',
