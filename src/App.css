@@ -910,3 +910,36 @@
 .resource-maintenance-status { font-size:.92rem; }
 .resource-maintenance-cadence { color:#536665; font-size:.88rem; }
 @media (max-width:560px) { .resource-maintenance-notice { gap:10px; padding:16px; } .resource-maintenance-mark { flex-basis:30px; width:30px; height:30px; } }
+
+/* Contextual Quick Exit controls appear only beside domestic-violence support areas. */
+.quick-exit-context {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #d9534f;
+  border-radius: 0.75rem;
+  background: #fff8f7;
+}
+.quick-exit-button {
+  min-height: 44px;
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #b42318;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quick-exit-button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+.quick-exit-note {
+  color: #54201d;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
