@@ -70,7 +70,6 @@ const homeCards = [
 function App() {
   return (
     <div className="app-container">
-      <QuickExitButton />
       <header className="app-header" id="top">
         <div className="header-account-action">
           <a href="#account">Sign In / My Account <span aria-hidden="true">→</span></a>
@@ -157,8 +156,10 @@ function App() {
           <SectionArtwork variant="community" />
           <CommunityChatRooms />
           <CommunityDiscussions />
+          <QuickExitButton />
           <MemberDirectory />
           <CommunityResourceLibrary />
+          <QuickExitButton />
           <ModerationDashboard />
         </section>
 
@@ -180,7 +181,9 @@ function App() {
           <PrivateJournal />
           <WomensWellness />
           <WellnessAI />
+          <QuickExitButton />
           <WellnessChat />
+          <QuickExitButton />
         </section>
 
         <section id="academy" className="app-area">
@@ -196,9 +199,13 @@ function App() {
           <ResourceMaintenanceNotice />
           <MentalHealthServices />
           <StateResourceDirectory />
+          <QuickExitButton />
           <LocalSupportFinder />
+          <QuickExitButton />
           <PersonalSafetyPlan />
+          <QuickExitButton />
           <IncidentVault />
+          <QuickExitButton />
         </section>
 
 
