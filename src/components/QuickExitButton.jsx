@@ -10,15 +10,15 @@ export default function QuickExitButton() {
       type="button"
       onClick={handleQuickExit}
       aria-label="Quick Exit — leave this app"
-      title="Quick Exit"
+      title="Leaves this tab; does not erase browser history or activity."
       style={{
         position: 'fixed',
-        top: '12px',
-        right: '12px',
+        right: '16px',
+        bottom: '16px',
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: '44px',
+        minHeight: '48px',
         padding: '10px 16px',
         backgroundColor: '#b42318',
         color: '#ffffff',
