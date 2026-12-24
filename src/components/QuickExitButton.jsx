@@ -1,34 +1,37 @@
-import React from 'react';
-
 export default function QuickExitButton() {
   const handleQuickExit = () => {
-    // Clear session storage to remove any temporary data
-    sessionStorage.clear();
-    
-    // Instantly redirect to Google and replace history so back-button won't return to the app
-    window.location.replace("https://www.google.com");
+    // Leave the app without clearing sign-in or other session data.
+    // This redirects away but cannot erase browser history or device monitoring.
+    window.location.replace('https://www.google.com');
   };
 
   return (
     <button
+      type="button"
       onClick={handleQuickExit}
+      aria-label="Quick Exit — leave this app"
+      title="Quick Exit"
       style={{
-        position: 'relative',
+        position: 'fixed',
+        top: '12px',
+        right: '12px',
         display: 'inline-flex',
-        margin: '0 0 18px 0',
-        backgroundColor: '#d9534f',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '44px',
+        padding: '10px 16px',
+        backgroundColor: '#b42318',
         color: '#ffffff',
-        border: 'none',
-        padding: '10px 18px',
+        border: '2px solid #ffffff',
         borderRadius: '8px',
-        fontWeight: 'bold',
+        fontWeight: 700,
         fontSize: '14px',
         cursor: 'pointer',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-        zIndex: 9999
+        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.28)',
+        zIndex: 10000,
       }}
     >
-      Quick Exit ⚡
+      Quick Exit
     </button>
   );
 }
