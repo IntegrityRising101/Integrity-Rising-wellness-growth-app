@@ -70,6 +70,7 @@ const homeCards = [
 function App() {
   return (
     <div className="app-container">
+      <QuickExitButton />
       <header className="app-header" id="top">
         <div className="header-account-action">
           <a href="#account">Sign In / My Account <span aria-hidden="true">→</span></a>
@@ -190,7 +191,6 @@ function App() {
         </section>
 
         <section id="safety" className="safety-section app-area">
-          <QuickExitButton />
           <SectionHeading kicker="YOU DESERVE SUPPORT" title="Safety &amp; Support" description="Find crisis contacts, mental health resources, domestic violence support, recovery services, and practical safety tools. If a device may be monitored, consider using a safer device before viewing sensitive information." />
           <SectionArtwork variant="safety" />
           <ResourceMaintenanceNotice />
