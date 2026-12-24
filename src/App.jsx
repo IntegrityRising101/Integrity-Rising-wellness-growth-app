@@ -156,7 +156,6 @@ function App() {
           <SectionArtwork variant="community" />
           <CommunityChatRooms />
           <CommunityDiscussions />
-          <QuickExitButton />
           <MemberDirectory />
           <CommunityResourceLibrary />
           <QuickExitButton />
@@ -181,9 +180,7 @@ function App() {
           <PrivateJournal />
           <WomensWellness />
           <WellnessAI />
-          <QuickExitButton />
           <WellnessChat />
-          <QuickExitButton />
         </section>
 
         <section id="academy" className="app-area">
@@ -198,6 +195,7 @@ function App() {
           <SectionArtwork variant="safety" />
           <ResourceMaintenanceNotice />
           <MentalHealthServices />
+          <QuickExitButton />
           <StateResourceDirectory />
           <QuickExitButton />
           <LocalSupportFinder />
@@ -205,7 +203,6 @@ function App() {
           <PersonalSafetyPlan />
           <QuickExitButton />
           <IncidentVault />
-          <QuickExitButton />
         </section>
 
 
