@@ -33,7 +33,7 @@ export default function LocalSupportFinder() {
       <div className="local-support-heading">
         <p className="local-support-kicker">LOCAL CONNECTIONS • PRACTICAL SUPPORT</p>
         <h2 id="local-support-title">Local Shelter & Support Finder</h2>
-        <p>Search for nearby services by city, state, or ZIP code. You choose what information to enter; it is not saved in this app.</p>
+        <p>Search for nearby services by city, state, or ZIP code. The search opens Google, which receives the search terms you enter. Do not include names or other identifying details; searches may also appear in browser history.</p>
       </div>
 
       <div className="local-support-alert" role="note">
