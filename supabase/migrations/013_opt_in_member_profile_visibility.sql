@@ -9,7 +9,18 @@ drop policy if exists "Profiles are visible to signed-in members" on public.prof
 drop policy if exists "Members read own or shared profiles" on public.profiles;
 create policy "Members read own or shared profiles"
 on public.profiles for select to authenticated
-using (id = (select auth.uid()) or is_public = true);
+using (
+  id = (select auth.uid())
+  or (
+    is_public = true
+    and not exists (
+      select 1
+      from public.user_blocks b
+      where b.blocker_id = (select auth.uid())
+        and b.blocked_id = profiles.id
+    )
+  )
+);
 
 -- A private avatar may only be read by its owner. Shared profile avatars
 -- may be read by authenticated members through short-lived signed URLs.
@@ -23,7 +34,18 @@ using (
     select 1
     from public.profiles p
     where p.id::text = (storage.foldername(name))[1]
-      and (p.id = (select auth.uid()) or p.is_public = true)
+      and (
+        p.id = (select auth.uid())
+        or (
+          p.is_public = true
+          and not exists (
+            select 1
+            from public.user_blocks b
+            where b.blocker_id = (select auth.uid())
+              and b.blocked_id = p.id
+          )
+        )
+      )
   )
 );
 
@@ -31,8 +53,8 @@ commit;
 
 -- Verification:
 -- 1. A new profile has is_public = false.
--- 2. Member A cannot select Member B's profile while B is_private.
+-- 2. Member A cannot select Member B's profile while B is private.
 -- 3. Member B can select their own private profile.
--- 4. After B opts in, Member A can select only the profile fields requested by the app.
--- 5. Member A cannot create a signed avatar URL for B while B is_private.
--- 6. Turning sharing off immediately removes B from other members' directory reads.
+-- 4. After B opts in, Member A can select B's profile.
+-- 5. If A blocks B, A cannot read B's profile or avatar.
+-- 6. Turning sharing off removes B from other members' directory reads.
