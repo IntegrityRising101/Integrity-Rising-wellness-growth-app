@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import QuickExitButton from './QuickExitButton';
 import './CommunityResourceLibrary.css';
 
 const resources = [
@@ -141,6 +142,7 @@ function CommunityResourceLibrary() {
           const isSaved = savedResources.includes(resource.url);
           return <article className="resource-library-card" key={resource.title}>
             <span className="resource-library-category">{resource.category}</span><h3>{resource.title}</h3><p>{resource.description}</p>
+            {resource.title === "The National Domestic Violence Hotline" && <QuickExitButton />}
             <span className="resource-library-source">Provided by {resource.source}</span>
             <div className="resource-library-card-actions">
               <a href={resource.url} target="_blank" rel="noopener noreferrer">Visit resource <span aria-hidden="true">↗</span></a>
