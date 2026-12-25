@@ -40,11 +40,11 @@ import WellnessQuiz from './components/WellnessQuiz';
 
 const navigation = [
   { label: 'Home', target: 'home', icon: '⌂' },
+  { label: 'My Account', target: 'account', icon: '◎' },
   { label: 'Community', target: 'community', icon: '♡' },
   { label: 'Wellness', target: 'wellness', icon: '✦' },
   { label: 'Personalization', target: 'personalization', icon: '⚙' },
   { label: 'My Growth', target: 'growth', icon: '↗' },
-  { label: 'Account', target: 'account', icon: '◎' },
   { label: 'Academy', target: 'academy', icon: '▤' },
   { label: 'Safety', target: 'safety', icon: '＋' },
 ];
