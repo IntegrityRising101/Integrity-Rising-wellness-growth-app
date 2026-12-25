@@ -44,6 +44,7 @@ function MemberAccount() {
     if (!supabase || !user) {
       setDisplayName('');
       setBio('');
+      setIsPublic(false);
       setAvatarPath('');
       setAvatarUrl('');
       setProfileUserId(null);
