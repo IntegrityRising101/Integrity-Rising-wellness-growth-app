@@ -8,6 +8,7 @@ function MemberAccount() {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
+  const [isPublic, setIsPublic] = useState(false);
   const [avatarPath, setAvatarPath] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [avatarBusy, setAvatarBusy] = useState(false);
@@ -43,6 +44,7 @@ function MemberAccount() {
     if (!supabase || !user) {
       setDisplayName('');
       setBio('');
+      setIsPublic(false);
       setAvatarPath('');
       setAvatarUrl('');
       setProfileUserId(null);
@@ -60,7 +62,7 @@ function MemberAccount() {
     async function loadProfile() {
       const { data, error } = await supabase
         .from('profiles')
-        .select('display_name, bio, avatar_path')
+        .select('display_name, bio, avatar_path, is_public')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -70,6 +72,7 @@ function MemberAccount() {
       } else if (data) {
         setDisplayName(data.display_name || '');
         setBio(data.bio || '');
+        setIsPublic(Boolean(data.is_public));
         setAvatarPath(data.avatar_path || '');
         if (data.avatar_path) {
           const { data: signedImage } = await supabase.storage
@@ -82,6 +85,7 @@ function MemberAccount() {
       } else {
         setDisplayName(user.user_metadata?.display_name || '');
         setBio('');
+        setIsPublic(false);
         setAvatarPath('');
         setAvatarUrl('');
       }
@@ -162,7 +166,7 @@ function MemberAccount() {
       const { error } = await supabase
         .from('profiles')
         .upsert(
-          { id: user.id, display_name: cleanName, bio: cleanBio, avatar_path: avatarPath || null, updated_at: new Date().toISOString() },
+          { id: user.id, display_name: cleanName, bio: cleanBio, avatar_path: avatarPath || null, is_public: isPublic, updated_at: new Date().toISOString() },
           { onConflict: 'id' },
         );
       if (error) throw error;
@@ -327,7 +331,7 @@ function MemberAccount() {
           <p>You are signed in as <strong>{user.email}</strong>.</p>
           <p className="account-member-since">Member since <strong>{user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long' }) : '—'}</strong></p>
           <h3>My Member Profile</h3>
-          <p className="member-profile-privacy">Your display name, optional bio, profile photo, and member-since date are visible to signed-in members in Meet the Members. Your sign-in email is not shown in the directory. Only share information you are comfortable sharing.</p>
+          <p className="member-profile-privacy">Your profile starts private. It appears in Meet the Members only if you turn on profile sharing below. Your sign-in email and account details are never shown in the directory.</p>
           {profileLoading || profileUserId !== user.id ? (
             <p>Loading your profile…</p>
           ) : (
@@ -381,7 +385,11 @@ function MemberAccount() {
                 onChange={(event) => setBio(event.target.value)}
                 placeholder="Share a little about yourself (optional)."
               />
-              <p className="account-password-hint" id="member-bio-help">{bio.length}/280 characters. Your bio is optional and visible to signed-in members.</p>
+              <p className="account-password-hint" id="member-bio-help">{bio.length}/280 characters. Your bio is optional.</p>
+              <label className="member-profile-sharing-choice">
+                <input type="checkbox" checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} />
+                <span><strong>Show my profile in Meet the Members</strong><small>When enabled, signed-in members can see your display name, bio, profile photo, and member-since date. You can turn this off at any time.</small></span>
+              </label>
               <button type="submit" disabled={profileBusy}>
                 {profileBusy ? 'Saving…' : 'Save profile'}
               </button>
@@ -389,7 +397,7 @@ function MemberAccount() {
               <aside className="member-profile-preview" aria-labelledby="member-profile-preview-title">
                 <div className="member-profile-preview-heading">
                   <h4 id="member-profile-preview-title">Member profile preview</h4>
-                  <span>Visible to signed-in members</span>
+                  <span>{isPublic ? "Shared with signed-in members" : "Private profile preview"}</span>
                 </div>
                 <article className="member-profile-preview-card">
                   {avatarUrl ? (
@@ -405,7 +413,7 @@ function MemberAccount() {
                     <span>Member since {previewMemberSince}</span>
                   </div>
                 </article>
-                <p className="member-profile-preview-note">This preview updates as you edit. Select Save profile to publish your changes. Your sign-in email and private account details are not displayed.</p>
+                <p className="member-profile-preview-note">This preview updates as you edit. Select Save profile to apply your sharing choice. {isPublic ? "Your selected profile details will be visible to signed-in members." : "Your profile remains hidden from the member directory."} Your sign-in email and private account details are never displayed.</p>
               </aside>
             </>
           )}

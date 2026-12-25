@@ -143,3 +143,30 @@
   font-size: .88rem;
   line-height: 1.5;
 }
+
+.member-profile-sharing-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  padding: .85rem;
+  border: 1px solid #d6e2e1;
+  border-radius: 10px;
+  background: #f8fbfa;
+  cursor: pointer;
+}
+.member-profile-sharing-choice input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: .15rem 0 0;
+  accent-color: #075e60;
+}
+.member-profile-sharing-choice span {
+  display: grid;
+  gap: .3rem;
+}
+.member-profile-sharing-choice small {
+  color: #536164;
+  font-weight: 400;
+  line-height: 1.5;
+}
