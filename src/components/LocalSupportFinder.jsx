@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import QuickExitButton from './QuickExitButton';
 import './LocalSupportFinder.css';
 
 const serviceOptions = [
@@ -36,6 +37,7 @@ export default function LocalSupportFinder() {
       </div>
 
       <div className="local-support-alert" role="note">
+        <QuickExitButton />
         <strong>Need help right now?</strong>
         <p>Call 911 if you are in immediate danger and it is safe to do so. In the U.S., call <a href="tel:18007997233">1-800-799-SAFE (7233)</a>, text <strong>START</strong> to <a href="sms:88788">88788</a>, or use <a href="https://www.thehotline.org/" target="_blank" rel="noreferrer">the National Domestic Violence Hotline website</a>.</p>
         <p>For broader local social services, call <a href="tel:211">211</a> or visit <a href="https://www.211.org/" target="_blank" rel="noreferrer">211.org</a>. Availability and eligibility vary by location.</p>
