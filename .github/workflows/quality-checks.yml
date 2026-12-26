@@ -28,7 +28,7 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts
 
       - name: Install from the regenerated lockfile
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Run lint and production build
         run: npm run check
