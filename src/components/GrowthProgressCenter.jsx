@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import './GrowthProgressCenter.css';
 
 const KEYS = {
@@ -23,8 +23,8 @@ function dateKey(date = new Date()) {
 }
 
 export default function GrowthProgressCenter() {
-  const [refresh, setRefresh] = useState(0);
-  const stats = useMemo(() => {
+  const [, setRefresh] = useState(0);
+  const stats = (() => {
     const goals = read(KEYS.goals, []);
     const planner = read(KEYS.planner, []);
     const milestones = read(KEYS.milestones, []);
@@ -44,7 +44,7 @@ export default function GrowthProgressCenter() {
     const nextTask = planner.find(task => !task.done) || goalTasks.find(task => !task.done);
     const progress = totalTasks ? Math.round(totalDone / totalTasks * 100) : goals.filter(goal => goal.done).length ? Math.round(goals.filter(goal => goal.done).length / Math.max(goals.length, 1) * 100) : 0;
     return { goals: goals.length, goalsDone: goals.filter(goal => goal.done).length, todayTasks: todayTasks.length, todayDone, tasksDone, totalDone, totalTasks, milestones: milestones.length, challengeDone, checkinDays, completedPromises, progress, nextTask: nextTask?.title || '' };
-  }, [refresh]);
+  })();
 
   const message = stats.totalDone > 0 || stats.goalsDone > 0 || stats.challengeDone > 0
     ? 'Your effort is adding up. Progress does not need to be perfect to be meaningful.'
