@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import './MotivationForTheWeek.css';
 
 const weeklyMotivation = [
@@ -11,7 +12,7 @@ const weeklyMotivation = [
 ];
 
 export default function MotivationForTheWeek() {
-  const todayIndex = new Date().getDay();
+  const [todayIndex] = useState(() => new Date().getDay());
   const today = weeklyMotivation[todayIndex === 0 ? 6 : todayIndex - 1];
 
   return (

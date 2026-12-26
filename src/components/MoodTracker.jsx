@@ -15,9 +15,11 @@ function MoodTracker() {
   const [note, setNote] = useState('');
   const [entries, setEntries] = useState([]);
   const [userId, setUserId] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(Boolean(isSupabaseConfigured && supabase));
   const [isSaving, setIsSaving] = useState(false);
-  const [savedMessage, setSavedMessage] = useState('');
+  const [savedMessage, setSavedMessage] = useState(isSupabaseConfigured && supabase
+    ? ''
+    : 'Mood check-ins are not available until the app is connected to Supabase.');
 
   useEffect(() => {
     let active = true;
@@ -40,11 +42,7 @@ function MoodTracker() {
       setIsLoading(false);
     }
 
-    if (!isSupabaseConfigured || !supabase) {
-      setSavedMessage('Mood check-ins are not available until the app is connected to Supabase.');
-      setIsLoading(false);
-      return () => { active = false; };
-    }
+    if (!isSupabaseConfigured || !supabase) return () => { active = false; };
 
     supabase.auth.getUser().then(({ data, error }) => {
       if (!active) return;

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import QuickExitButton from './QuickExitButton';
 import './WellnessChat.css';
 
 const guidance = {
@@ -92,6 +93,7 @@ function WellnessChat() {
         <strong>Important safety information</strong>
         <p>This chat is automated, not monitored by a person, and cannot assess danger or contact emergency services. If you may hurt yourself or someone else, or someone is in immediate danger, call 911 in the U.S. if safe. For suicide or emotional crisis support, call or text 988.</p>
         <p>For domestic violence support, call 1-800-799-SAFE (7233) or text START to 88788. If your device may be monitored, use a safer device when possible.</p>
+        <QuickExitButton />
       </div>
 
       <div className="wellness-topic-list" aria-label="Choose a support topic">

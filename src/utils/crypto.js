@@ -67,7 +67,7 @@ export async function decryptData(encryptedPayloadJson, password) {
 
     const dec = new TextDecoder();
     return dec.decode(decryptedContent);
-  } catch (err) {
+  } catch {
     throw new Error('Incorrect password or corrupted data.');
   }
 }

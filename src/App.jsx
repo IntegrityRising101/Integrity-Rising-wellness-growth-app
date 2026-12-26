@@ -1,6 +1,5 @@
 import './App.css';
 import heroImage from './assets/file_0000000007a88212aad3fe441a39b1c3.png';
-import QuickExitButton from './components/QuickExitButton';
 import IncidentVault from './components/IncidentVault';
 import PersonalSafetyPlan from './components/PersonalSafetyPlan';
 import StateResourceDirectory from './components/StateResourceDirectory';
@@ -190,7 +189,6 @@ function App() {
         </section>
 
         <section id="safety" className="safety-section app-area">
-          <QuickExitButton />
           <SectionHeading kicker="YOU DESERVE SUPPORT" title="Safety &amp; Support" description="Find crisis contacts, mental health resources, domestic violence support, recovery services, and practical safety tools. If a device may be monitored, consider using a safer device before viewing sensitive information." />
           <SectionArtwork variant="safety" />
           <ResourceMaintenanceNotice />

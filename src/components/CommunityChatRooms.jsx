@@ -84,7 +84,7 @@ export default function CommunityChatRooms() {
   const [activeRoom, setActiveRoom] = useState(fallbackRooms[0].id);
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(supabase));
   const [busy, setBusy] = useState(false);
   const [deletingId, setDeletingId] = useState('');
   const [notice, setNotice] = useState('');
@@ -93,7 +93,7 @@ export default function CommunityChatRooms() {
   const [reportDetails, setReportDetails] = useState('');
 
   useEffect(() => {
-    if (!supabase) { setLoading(false); return undefined; }
+    if (!supabase) return undefined;
     let alive = true;
     supabase.auth.getSession().then(({ data, error }) => {
       if (!alive) return;
@@ -102,7 +102,9 @@ export default function CommunityChatRooms() {
       setLoading(false);
     });
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      const nextUser = session?.user ?? null;
+      setUser(nextUser);
+      setLoading(Boolean(nextUser));
       setMessages([]);
     });
     return () => { alive = false; authListener.subscription.unsubscribe(); };
@@ -118,16 +120,17 @@ export default function CommunityChatRooms() {
         if (error) setNotice('Chat rooms are not connected yet. The room setup migration must be applied in Supabase.');
         else if (data?.length) {
           setRooms(data);
-          setActiveRoom(current => data.some(room => room.id === current) ? current : data[0].id);
+          const nextRoom = data.some(room => room.id === activeRoom) ? activeRoom : data[0].id;
+          if (nextRoom !== activeRoom) setLoading(true);
+          setActiveRoom(nextRoom);
         }
       });
     return () => { alive = false; };
-  }, [user]);
+  }, [user, activeRoom]);
 
   useEffect(() => {
     if (!supabase || !user || !activeRoom) return undefined;
     let alive = true;
-    setLoading(true);
     supabase.from('community_room_messages')
       .select('id,room_id,user_id,body,created_at')
       .eq('room_id', activeRoom)
@@ -216,7 +219,7 @@ export default function CommunityChatRooms() {
       ) : (
         <>
           <div className="chat-room-grid" aria-label="Choose a chat room">
-            {rooms.map(item => <button key={item.id} type="button" className={item.id === activeRoom ? 'chat-room-choice active' : 'chat-room-choice'} aria-pressed={item.id === activeRoom} onClick={() => setActiveRoom(item.id)}>
+            {rooms.map(item => <button key={item.id} type="button" className={item.id === activeRoom ? 'chat-room-choice active' : 'chat-room-choice'} aria-pressed={item.id === activeRoom} onClick={() => { setLoading(true); setActiveRoom(item.id); }}>
               <strong>{item.name}</strong><span>{item.description}</span>
             </button>)}
           </div>

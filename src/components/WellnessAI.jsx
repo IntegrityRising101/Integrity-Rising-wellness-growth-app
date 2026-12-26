@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import QuickExitButton from './QuickExitButton';
 import './WellnessAI.css';
 
 const tools = {
@@ -153,6 +154,7 @@ function WellnessAI() {
         <p><strong>Immediate danger:</strong> Call 911 if you are in the U.S. and it is safe to do so.</p>
         <p><strong>Emotional or suicide crisis:</strong> Call or text 988 in the U.S. for the Suicide &amp; Crisis Lifeline.</p>
         <p><strong>Domestic violence support:</strong> Call the National Domestic Violence Hotline at 1-800-799-SAFE (7233), or text START to 88788. If you think your device may be monitored, use a safer device when possible.</p>
+        <QuickExitButton />
         <p>If someone may be monitoring your device, consider whether it is safe to continue using it. Quick Exit may not erase browser history or activity.</p>
       </div>
 

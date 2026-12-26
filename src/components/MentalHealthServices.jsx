@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import QuickExitButton from './QuickExitButton';
 import './MentalHealthServices.css';
 
 const services = [
@@ -115,6 +116,7 @@ export default function MentalHealthServices() {
           <article className="urgent-support-card">
             <h4>Domestic Violence Support</h4>
             <p>Confidential support, safety planning, and help exploring options.</p>
+            <QuickExitButton />
             <div><a href="tel:18007997233">Call 1-800-799-SAFE</a><a href="sms:88788">Text START to 88788</a><a href="https://www.thehotline.org/" target="_blank" rel="noreferrer">Visit the hotline ↗</a></div>
           </article>
           <article className="urgent-support-card">

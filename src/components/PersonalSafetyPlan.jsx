@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import QuickExitButton from './QuickExitButton';
 import './PersonalSafetyPlan.css';
 
 const planSections = [
@@ -60,6 +61,7 @@ export default function PersonalSafetyPlan() {
 
   return (
     <section className="personal-safety-plan" aria-labelledby="personal-safety-title">
+      <QuickExitButton />
       <div className="safety-plan-heading">
         <p className="safety-plan-kicker">YOUR CHOICES • YOUR PACE</p>
         <h2 id="personal-safety-title">Personal Safety Planning Center</h2>
@@ -111,8 +113,10 @@ export default function PersonalSafetyPlan() {
 
       {showResources && (
         <div className="safety-plan-resources">
+          <QuickExitButton />
           <h3>U.S. support options</h3>
           <p><strong>Immediate danger:</strong> Call 911 if it is safe to do so.</p>
+          <p><strong>988 Suicide &amp; Crisis Lifeline:</strong> Call or text <a href="tel:988">988</a> — free, confidential, 24/7. You do not have to be suicidal to reach out.</p>
           <p><strong>National Domestic Violence Hotline:</strong> 1-800-799-SAFE (7233)</p>
           <p><strong>Text:</strong> START to 88788</p>
           <p><strong>Website:</strong> <a href="https://www.thehotline.org/" target="_blank" rel="noreferrer">thehotline.org</a></p>

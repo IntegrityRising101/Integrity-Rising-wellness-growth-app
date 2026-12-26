@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import QuickExitButton from './QuickExitButton';
 import './CommunityResourceLibrary.css';
 
 const resources = [
@@ -26,16 +27,12 @@ function CommunityResourceLibrary() {
   const [user, setUser] = useState(null);
   const [savedResources, setSavedResources] = useState([]);
   const [savedOnly, setSavedOnly] = useState(false);
-  const [loadingSaved, setLoadingSaved] = useState(true);
+  const [loadingSaved, setLoadingSaved] = useState(Boolean(supabase));
   const [busyResource, setBusyResource] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(supabase ? '' : 'Member saving is unavailable until the app connection is configured.');
 
   useEffect(() => {
-    if (!supabase) {
-      setLoadingSaved(false);
-      setMessage('Member saving is unavailable until the app connection is configured.');
-      return undefined;
-    }
+    if (!supabase) return undefined;
     let active = true;
 
     async function loadSaved(currentUser) {
@@ -141,6 +138,7 @@ function CommunityResourceLibrary() {
           const isSaved = savedResources.includes(resource.url);
           return <article className="resource-library-card" key={resource.title}>
             <span className="resource-library-category">{resource.category}</span><h3>{resource.title}</h3><p>{resource.description}</p>
+            {resource.title === "The National Domestic Violence Hotline" && <QuickExitButton />}
             <span className="resource-library-source">Provided by {resource.source}</span>
             <div className="resource-library-card-actions">
               <a href={resource.url} target="_blank" rel="noopener noreferrer">Visit resource <span aria-hidden="true">↗</span></a>
