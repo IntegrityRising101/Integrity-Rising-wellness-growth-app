@@ -18,7 +18,7 @@ function sanitizeStoredValue(value,depth=0){
  return null;
 }
 function safeRead(k,f){
- try{const raw=window.window.localStorage.getItem(k);if(!raw||raw.length>1000000)return f;const parsed=JSON.parse(raw);return parsed==null?f:sanitizeStoredValue(parsed)}catch{return f}
+ try{const raw=window.localStorage.getItem(k);if(!raw||raw.length>1000000)return f;const parsed=JSON.parse(raw);return parsed==null?f:sanitizeStoredValue(parsed)}catch{return f}
 }
 function safeWrite(k,value){
  try{const clean=sanitizeStoredValue(value);const serialized=JSON.stringify(clean);if(serialized.length<=1000000)window.localStorage.setItem(k,serialized)}catch{/* Storage may be unavailable or full. */}
