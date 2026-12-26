@@ -27,16 +27,12 @@ function CommunityResourceLibrary() {
   const [user, setUser] = useState(null);
   const [savedResources, setSavedResources] = useState([]);
   const [savedOnly, setSavedOnly] = useState(false);
-  const [loadingSaved, setLoadingSaved] = useState(true);
+  const [loadingSaved, setLoadingSaved] = useState(Boolean(supabase));
   const [busyResource, setBusyResource] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(supabase ? '' : 'Member saving is unavailable until the app connection is configured.');
 
   useEffect(() => {
-    if (!supabase) {
-      setLoadingSaved(false);
-      setMessage('Member saving is unavailable until the app connection is configured.');
-      return undefined;
-    }
+    if (!supabase) return undefined;
     let active = true;
 
     async function loadSaved(currentUser) {
