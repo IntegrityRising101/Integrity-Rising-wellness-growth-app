@@ -1,4 +1,5 @@
 import './App.css';
+import ProtectedRoute from './components/ProtectedRoute';
 import heroImage from './assets/file_0000000007a88212aad3fe441a39b1c3.png';
 import QuickExitButton from './components/QuickExitButton';
 import IncidentVault from './components/IncidentVault';
@@ -39,11 +40,11 @@ import WellnessQuiz from './components/WellnessQuiz';
 
 const navigation = [
   { label: 'Home', target: 'home', icon: '⌂' },
+  { label: 'My Account', target: 'account', icon: '◎' },
   { label: 'Community', target: 'community', icon: '♡' },
   { label: 'Wellness', target: 'wellness', icon: '✦' },
   { label: 'Personalization', target: 'personalization', icon: '⚙' },
   { label: 'My Growth', target: 'growth', icon: '↗' },
-  { label: 'Account', target: 'account', icon: '◎' },
   { label: 'Academy', target: 'academy', icon: '▤' },
   { label: 'Safety', target: 'safety', icon: '＋' },
 ];
@@ -125,6 +126,7 @@ function App() {
         </section>
 
         <section id="dashboard" className="app-area dashboard-area">
+          <ProtectedRoute title="Your personal dashboard">
           <SectionHeading kicker="YOUR PERSONAL HOME" title="Welcome to Your Personal Dashboard" description="Your daily check-in, encouragement, goals, and next steps—all in one place." />
           <div className="dashboard-quick-actions" aria-label="Dashboard shortcuts">
             <a href="#community"><span aria-hidden="true">♡</span><strong>Community</strong><small>Find a room, connect, and feel supported.</small></a>
@@ -135,15 +137,18 @@ function App() {
           <MotivationForTheWeek />
           <MyDay />
           <AppDirectory />
+          </ProtectedRoute>
         </section>
 
         <section id="growth" className="app-area">
+          <ProtectedRoute title="My Growth">
           <SectionHeading kicker="YOUR JOURNEY, YOUR PACE" title="My Growth" description="Set meaningful goals, track your progress, celebrate milestones, and save the resources that support your next chapter." />
           <GrowthProgressCenter />
           <GoalCenter />
           <GratitudeJournal />
           <AchievementCenter />
           <ThirtyDayChallenge />
+          </ProtectedRoute>
         </section>
 
         <section id="account" className="app-area account-area">
@@ -152,6 +157,7 @@ function App() {
         </section>
 
         <section id="community" className="app-area">
+          <ProtectedRoute title="Community">
           <SectionHeading kicker="CONNECT & BELONG" title="Community" description="Find your people, join a topic-based room, share encouragement, and grow together with respect." />
           <SectionArtwork variant="community" />
           <CommunityChatRooms />
@@ -159,9 +165,11 @@ function App() {
           <MemberDirectory />
           <CommunityResourceLibrary />
           <ModerationDashboard />
+          </ProtectedRoute>
         </section>
 
         <section id="wellness" className="app-area">
+          <ProtectedRoute title="Wellness Center">
           <SectionHeading kicker="CARE FOR YOUR WHOLE SELF" title="Wellness Center" description="Explore supportive tools for emotional wellness, reflection, stress relief, and everyday growth." />
           <SectionArtwork variant="wellness" />
           <div id="personalization" className="wellness-personalization-entry">
@@ -180,13 +188,16 @@ function App() {
           <WomensWellness />
           <WellnessAI />
           <WellnessChat />
+          </ProtectedRoute>
         </section>
 
         <section id="academy" className="app-area">
+          <ProtectedRoute title="Integrity Rising Academy">
           <SectionHeading kicker="LEARN • GROW • HEAL • RISE" title="Integrity Rising Academy" description="Build knowledge, strengthen life skills, and keep moving toward the legacy you want to create." />
           <SectionArtwork variant="academy" />
           <Academy />
           <WellnessQuiz />
+          </ProtectedRoute>
         </section>
 
         <section id="safety" className="safety-section app-area">

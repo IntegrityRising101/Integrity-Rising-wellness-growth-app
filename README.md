@@ -71,7 +71,11 @@ npm run check
 
 ## Configuration and safety
 
-The Supabase browser client reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never place a service-role key or AI provider secret in frontend code, GitHub source files, or browser storage.
+The Supabase browser client reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the legacy `VITE_SUPABASE_ANON_KEY` remains a fallback). For GitHub Pages, add both values as GitHub Actions repository secrets under Settings → Secrets and variables → Actions. The app uses a publishable/anon key only; never put a Supabase secret key, service-role key, or database password in frontend code, GitHub source files, or browser storage.
+
+The app uses Supabase Auth sessions to guard the Dashboard, My Growth, Community, Wellness Center, and Academy. The Home page, Account sign-in page, and Safety & Support resources remain reachable without signing in. Database Row Level Security remains the enforcement layer for private records; hiding a section in the browser is not a substitute for RLS.
+
+In the Supabase Dashboard, open **Authentication → URL Configuration** and set the Site URL to `https://integrityrising101.github.io/Integrity-Rising-wellness-growth-app/`. Add that same exact URL under **Redirect URLs** so email confirmation and password-reset links return to the app. Confirm the Email provider is enabled under **Authentication → Sign In / Providers**. The app's current sign-up and recovery forms use email/password authentication.
 
 The app provides educational and peer-support resources. It is not a substitute for emergency services, professional mental health care, legal advice, or individualized safety planning. The app is not monitored for emergencies.
 
