@@ -17,7 +17,7 @@ function MemberDirectory() {
   const [connections, setConnections] = useState([]);
   const [connectionReady, setConnectionReady] = useState(false);
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(supabase));
   const [busyMember, setBusyMember] = useState('');
   const [notice, setNotice] = useState('');
   const connectionLoadVersion = useRef(0);
@@ -42,10 +42,7 @@ function MemberDirectory() {
   }
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return undefined;
-    }
+    if (!supabase) return undefined;
 
     let active = true;
     // Ignore older directory requests when the signed-in account changes.
@@ -88,14 +85,10 @@ function MemberDirectory() {
       }
 
       const visibleMembers = await Promise.all((data || []).map(async profile => {
-        let avatarUrl = '';
-        if (profile.avatar_path) {
-          const { data: signedImage } = await supabase.storage
-            .from('member-avatars')
-            .createSignedUrl(profile.avatar_path, 3600);
-          avatarUrl = signedImage?.signedUrl || '';
-        }
-        return { ...profile, avatarUrl };
+        const { data: signedImage } = profile.avatar_path
+          ? await supabase.storage.from('member-avatars').createSignedUrl(profile.avatar_path, 3600)
+          : { data: null };
+        return { ...profile, avatarUrl: signedImage?.signedUrl || '' };
       }));
 
       const { data: connectionData, error: connectionError } = await supabase

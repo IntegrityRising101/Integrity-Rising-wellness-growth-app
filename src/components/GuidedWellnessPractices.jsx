@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const practices = [
@@ -73,22 +73,22 @@ function GuidedWellnessPractices() {
   const [activeSlug, setActiveSlug] = useState(practices[0].slug);
   const [completed, setCompleted] = useState([]);
   const [userId, setUserId] = useState(null);
-  const [status, setStatus] = useState('Loading your practice tracker…');
+  const [status, setStatus] = useState(() => isSupabaseConfigured && supabase
+    ? 'Loading your practice tracker…'
+    : 'Practice completions are kept for this visit only because account storage is not configured.');
   const [saving, setSaving] = useState(false);
+  const mounted = useRef(false);
   const active = practices.find((practice) => practice.slug === activeSlug);
   const isComplete = completed.includes(activeSlug);
-  const today = getLocalDate();
+  const [today] = useState(getLocalDate);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
-      setStatus('Practice completions are kept for this visit only because account storage is not configured.');
-      return undefined;
-    }
+    if (!isSupabaseConfigured || !supabase) return undefined;
 
-    let mounted = true;
+    mounted.current = true;
     const loadMemberPractices = async (sessionUser) => {
       if (!sessionUser) {
-        if (mounted) {
+        if (mounted.current) {
           setUserId(null);
           setCompleted([]);
           setStatus('Sign in to save completed practices to your member account. Signed-out progress lasts only for this visit.');
@@ -96,7 +96,7 @@ function GuidedWellnessPractices() {
         return;
       }
 
-      if (mounted) {
+      if (mounted.current) {
         setUserId(sessionUser.id);
         setStatus('Loading your saved practices…');
       }
@@ -106,7 +106,7 @@ function GuidedWellnessPractices() {
         .eq('user_id', sessionUser.id)
         .eq('completed_on', today);
 
-      if (!mounted) return;
+      if (!mounted.current) return;
       if (error) {
         setStatus('We could not load your saved practices. You can still use the exercises; please try again later.');
         return;
@@ -117,7 +117,7 @@ function GuidedWellnessPractices() {
 
     supabase.auth.getSession().then(({ data, error }) => {
       if (error) {
-        if (mounted) setStatus('We could not check your sign-in. Please refresh and try again.');
+        if (mounted.current) setStatus('We could not check your sign-in. Please refresh and try again.');
         return;
       }
       loadMemberPractices(data.session?.user || null);
@@ -128,7 +128,7 @@ function GuidedWellnessPractices() {
     });
 
     return () => {
-      mounted = false;
+      mounted.current = false;
       authListener.subscription.unsubscribe();
     };
   }, [today]);
