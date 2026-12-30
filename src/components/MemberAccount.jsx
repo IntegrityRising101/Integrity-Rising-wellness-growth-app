@@ -10,6 +10,7 @@ function MemberAccount() {
   const [bio, setBio] = useState('');
   const [avatarPath, setAvatarPath] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [isPublicProfile, setIsPublicProfile] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [user, setUser] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -45,6 +46,7 @@ function MemberAccount() {
       setBio('');
       setAvatarPath('');
       setAvatarUrl('');
+      setIsPublicProfile(false);
       setProfileUserId(null);
       setProfileLoading(false);
       return undefined;
@@ -57,10 +59,11 @@ function MemberAccount() {
     setBio('');
     setAvatarPath('');
     setAvatarUrl('');
+    setIsPublicProfile(false);
     async function loadProfile() {
       const { data, error } = await supabase
         .from('profiles')
-        .select('display_name, bio, avatar_path')
+        .select('display_name, bio, avatar_path, is_public_profile')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -71,6 +74,7 @@ function MemberAccount() {
         setDisplayName(data.display_name || '');
         setBio(data.bio || '');
         setAvatarPath(data.avatar_path || '');
+        setIsPublicProfile(data.is_public_profile === true);
         if (data.avatar_path) {
           const { data: signedImage } = await supabase.storage
             .from('member-avatars')
@@ -84,6 +88,7 @@ function MemberAccount() {
         setBio('');
         setAvatarPath('');
         setAvatarUrl('');
+        setIsPublicProfile(false);
       }
       setProfileUserId(user.id);
       setProfileLoading(false);
@@ -162,7 +167,7 @@ function MemberAccount() {
       const { error } = await supabase
         .from('profiles')
         .upsert(
-          { id: user.id, display_name: cleanName, bio: cleanBio, avatar_path: avatarPath || null, updated_at: new Date().toISOString() },
+          { id: user.id, display_name: cleanName, bio: cleanBio, avatar_path: avatarPath || null, is_public_profile: isPublicProfile, updated_at: new Date().toISOString() },
           { onConflict: 'id' },
         );
       if (error) throw error;
@@ -210,7 +215,7 @@ function MemberAccount() {
       const { error: profileError } = await supabase
         .from('profiles')
         .upsert(
-          { id: user.id, display_name: displayName.trim() || 'Movement Member', bio: bio.trim(), avatar_path: newPath },
+          { id: user.id, display_name: displayName.trim() || 'Movement Member', bio: bio.trim(), avatar_path: newPath, is_public_profile: isPublicProfile },
           { onConflict: 'id' },
         );
       if (profileError) {
@@ -247,6 +252,7 @@ function MemberAccount() {
             display_name: displayName.trim() || 'Movement Member',
             bio: bio.trim(),
             avatar_path: null,
+            is_public_profile: isPublicProfile,
             updated_at: new Date().toISOString(),
           },
           { onConflict: 'id' },
@@ -327,7 +333,7 @@ function MemberAccount() {
           <p>You are signed in as <strong>{user.email}</strong>.</p>
           <p className="account-member-since">Member since <strong>{user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long' }) : '—'}</strong></p>
           <h3>My Member Profile</h3>
-          <p className="member-profile-privacy">Your display name, optional bio, profile photo, and member-since date are visible to signed-in members in Meet the Members. Your sign-in email is not shown in the directory. Only share information you are comfortable sharing.</p>
+          <p className="member-profile-privacy">Your profile is private by default. Turn on sharing below to appear in Meet the Members. Your sign-in email and private goals are never shown there.</p>
           {profileLoading || profileUserId !== user.id ? (
             <p>Loading your profile…</p>
           ) : (
@@ -382,6 +388,14 @@ function MemberAccount() {
                 placeholder="Share a little about yourself (optional)."
               />
               <p className="account-password-hint" id="member-bio-help">{bio.length}/280 characters. Your bio is optional and visible to signed-in members.</p>
+              <label className="member-profile-sharing-option">
+                <input
+                  type="checkbox"
+                  checked={isPublicProfile}
+                  onChange={(event) => setIsPublicProfile(event.target.checked)}
+                />
+                <span><strong>Share my profile in the community directory</strong><br />When off, only you can see your profile. When on, signed-in members can see your display name, bio, profile photo, and member-since date.</span>
+              </label>
               <button type="submit" disabled={profileBusy}>
                 {profileBusy ? 'Saving…' : 'Save profile'}
               </button>
@@ -389,7 +403,7 @@ function MemberAccount() {
               <aside className="member-profile-preview" aria-labelledby="member-profile-preview-title">
                 <div className="member-profile-preview-heading">
                   <h4 id="member-profile-preview-title">Member profile preview</h4>
-                  <span>Visible to signed-in members</span>
+                  <span>{isPublicProfile ? 'Shared with signed-in members' : 'Private — only you can see it'}</span>
                 </div>
                 <article className="member-profile-preview-card">
                   {avatarUrl ? (
@@ -405,7 +419,7 @@ function MemberAccount() {
                     <span>Member since {previewMemberSince}</span>
                   </div>
                 </article>
-                <p className="member-profile-preview-note">This preview updates as you edit. Select Save profile to publish your changes. Your sign-in email and private account details are not displayed.</p>
+                <p className="member-profile-preview-note">This preview updates as you edit. Select Save profile to save your sharing choice. Your sign-in email and private goals are never displayed.</p>
               </aside>
             </>
           )}
